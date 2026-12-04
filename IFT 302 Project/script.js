@@ -1,3 +1,26 @@
+const STORAGE_KEY = "ift302-group1-members";
+
+function loadSavedMembers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved) && saved.length && typeof groupMembers !== "undefined") {
+      groupMembers.splice(0, groupMembers.length, ...saved);
+    }
+  } catch (error) {
+    console.warn("Could not load saved members:", error);
+  }
+}
+
+function persistMembers() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(groupMembers));
+  } catch (error) {
+    console.warn("Could not save members:", error);
+  }
+}
+
+loadSavedMembers();
+
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
@@ -158,6 +181,8 @@ if (memberSelect && typeof groupMembers !== "undefined") {
     const index = Number(memberSelect.value);
     const member = readForm();
     groupMembers[index] = member;
+    persistMembers();
+    memberSelect.options[index].textContent = member.name;
     showPreview(member);
     savedCode.textContent = JSON.stringify(member, null, 2);
   });
@@ -178,6 +203,7 @@ if (memberSelect && typeof groupMembers !== "undefined") {
       github: ""
     };
     groupMembers.push(member);
+    persistMembers();
     const option = document.createElement("option");
     option.value = groupMembers.length - 1;
     option.textContent = member.name;
